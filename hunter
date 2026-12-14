@@ -35,31 +35,33 @@
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-3.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-4.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-5.mp4",
-            "hhttps://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-6.mp4",
+            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-6.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-7.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-8.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-9.mp4",
-            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-10.mp4",    
-             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-11.mp4",
+            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-10.mp4",
+            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-11.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-12.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-13.mp4",
-             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-14.mp4",
+            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-14.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-15.mp4",
-            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-16.mp4",     
+            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-16.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-17.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-18.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-19.mp4",
-             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-20.mp4",
+            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-20.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-21.mp4",
             "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-22.mp4",
-            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-23.mp4"
-          , "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-24.mp4",
+            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-23.mp4",
+            "https://site.word.tn/videos/hunter-x-hunter/hunter-x-hunter-24.mp4"
         ];
 
         let currentIndex = 0;
+        let consecutiveErrors = 0;
         const player = document.getElementById('videoPlayer');
 
         function playVideo(index) {
+            if (!videos.length) return;
             player.src = videos[index];
             player.load();
             player.play().catch(error => {
@@ -67,18 +69,25 @@
             });
         }
 
+        // إعادة ضبط عدّاد الأخطاء عند بدء تشغيل الفيديو بنجاح
+        player.addEventListener('playing', () => {
+            consecutiveErrors = 0;
+        });
+
         // الانتقال للفيديو التالي عند انتهاء الحالي
         player.addEventListener('ended', () => {
-            currentIndex++;
-            // العودة لأول فيديو عند انتهاء القائمة
-            if (currentIndex >= videos.length) {
-                currentIndex = 0;
-            }
+            currentIndex = (currentIndex + 1) % videos.length;
             playVideo(currentIndex);
         });
 
-        // تجاوز الفيديو تلقائياً في حال وجود رابط معطل
+        // تجاوز الفيديو تلقائياً في حال وجود رابط معطل مع إيقاف المحاولة إذا فشلت القائمة كاملة
         player.addEventListener('error', () => {
+            if (!player.getAttribute('src')) return;
+            consecutiveErrors++;
+            if (consecutiveErrors >= videos.length) {
+                console.log("تعذر تشغيل أي فيديو من القائمة.");
+                return;
+            }
             console.log("خطأ في تحميل الفيديو، جاري الانتقال للتالي...");
             currentIndex = (currentIndex + 1) % videos.length;
             playVideo(currentIndex);
